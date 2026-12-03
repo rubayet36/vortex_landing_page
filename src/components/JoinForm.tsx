@@ -50,6 +50,10 @@ export default function JoinForm() {
   const [errorMsg, setErrorMsg] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const selectedPackageObj =
+    dbPackages.find((p) => p.id.toLowerCase() === formData.package.toLowerCase()) ||
+    dbPackages[0];
+
   useEffect(() => {
     getPackagesData().then((pkgs) => {
       if (pkgs && pkgs.length > 0) {
@@ -159,7 +163,7 @@ export default function JoinForm() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Alex Rivera"
+                  placeholder="e.g. Tanvir Ahmed"
                   value={formData.userName}
                   onChange={(e) =>
                     setFormData({ ...formData, userName: e.target.value })
@@ -176,7 +180,7 @@ export default function JoinForm() {
                 <input
                   type="email"
                   required
-                  placeholder="e.g. alex@example.com"
+                  placeholder="e.g. tanvir@example.com"
                   value={formData.email}
                   onChange={(e) =>
                     setFormData({ ...formData, email: e.target.value })
@@ -230,6 +234,30 @@ export default function JoinForm() {
                     <ChevronDown size={18} />
                   </div>
                 </div>
+
+                {/* Selected Plan Summary Strip */}
+                {selectedPackageObj && (
+                  <div className="mt-3 rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                    <div className="flex items-center justify-between text-xs font-extrabold text-slate-900">
+                      <span>
+                        {selectedPackageObj.name} · {selectedPackageObj.duration}
+                      </span>
+                      <span className="text-[#FF3B30]">
+                        ৳{selectedPackageObj.price.toLocaleString()} BDT
+                      </span>
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {selectedPackageObj.features.map((feat, idx) => (
+                        <span
+                          key={idx}
+                          className="text-[10px] font-semibold text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-full"
+                        >
+                          {feat}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Terms Checkbox */}
@@ -247,7 +275,7 @@ export default function JoinForm() {
                     className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#FF3B30] focus:ring-[#FF3B30] accent-[#FF3B30] cursor-pointer"
                   />
                   <span className="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
-                    I confirm that the details provided are accurate and I agree to the Vortex Fitness Club club rules and membership guidelines.
+                    I confirm that the details provided are accurate and I agree to the Vortex Fitness Club rules and membership guidelines.
                   </span>
                 </label>
               </div>

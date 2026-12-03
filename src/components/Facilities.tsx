@@ -14,6 +14,7 @@ export default function Facilities() {
   const trackRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const [isPinned, setIsPinned] = useState(false);
+  const [activeFacilityIndex, setActiveFacilityIndex] = useState(0);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -59,6 +60,11 @@ export default function Facilities() {
           scrub: 1,
           invalidateOnRefresh: true,
           onRefresh: setHeight,
+          onUpdate: (self) => {
+            const total = SITE_CONFIG.facilities.length;
+            const idx = Math.min(total - 1, Math.floor(self.progress * total));
+            setActiveFacilityIndex(idx);
+          },
         },
       });
     });
@@ -135,13 +141,23 @@ export default function Facilities() {
             </p>
 
             {isPinned && (
-              <div className="flex gap-2 mt-6 sm:mt-10">
-                {SITE_CONFIG.facilities.map((_, i) => (
-                  <span
-                    key={i}
-                    className="block w-2 h-2 rounded-full bg-white/20"
-                  />
-                ))}
+              <div className="mt-6 sm:mt-10 flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  {SITE_CONFIG.facilities.map((_, i) => (
+                    <span
+                      key={i}
+                      className={`block h-2 rounded-full transition-all duration-300 ${
+                        i === activeFacilityIndex
+                          ? "w-6 bg-[#FF3B30]"
+                          : "w-2 bg-white/20"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="text-[11px] font-bold tracking-widest text-slate-400 font-mono">
+                  {String(activeFacilityIndex + 1).padStart(2, "0")} /{" "}
+                  {String(SITE_CONFIG.facilities.length).padStart(2, "0")}
+                </span>
               </div>
             )}
           </div>

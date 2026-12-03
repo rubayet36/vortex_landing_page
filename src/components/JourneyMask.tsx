@@ -9,14 +9,54 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export default function JourneyMask() {
+export interface JourneyMaskProps {
+  id?: string;
+  eyebrow?: string;
+  titlePrefix?: string;
+  titleHighlight?: string;
+  titleSuffix?: string;
+  direction?: "ltr" | "rtl";
+  beforeImage?: string;
+  beforeAlt?: string;
+  beforeBg?: string;
+  beforeLabel?: string;
+  afterImage?: string;
+  afterAlt?: string;
+  afterBg?: string;
+  afterLabel?: string;
+  fallbackDescription?: string;
+}
+
+export default function JourneyMask({
+  id = "journey",
+  eyebrow = "The Transformation",
+  titlePrefix = "Fat",
+  titleHighlight = "To Fit",
+  titleSuffix = "Journey",
+  direction = "ltr",
+  beforeImage = "/assets/journey-before.png",
+  beforeAlt = "Before fitness transformation - starting workout routine",
+  beforeBg = "#7ECAC5",
+  beforeLabel = "Starting out, building consistency",
+  afterImage = "/assets/journey-after.png",
+  afterAlt = "After fitness transformation - conditioned physique",
+  afterBg = "#F5EDDA",
+  afterLabel = "Strong, conditioned & empowered",
+  fallbackDescription = "Real commitment leads to sustainable health, improved endurance, and strength.",
+}: JourneyMaskProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const maskRef = useRef<HTMLDivElement>(null);
   const dividerRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
-  const subRef = useRef<HTMLParagraphElement>(null);
   const beforeTagRef = useRef<HTMLDivElement>(null);
   const afterTagRef = useRef<HTMLDivElement>(null);
+  const scrollHintRef = useRef<HTMLDivElement>(null);
+
+  const isRtl = direction === "rtl";
+  const initialClipPath = isRtl ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
+  const finalClipPath = isRtl ? "inset(0 0 0 0%)" : "inset(0 0% 0 0)";
+  const initialDividerLeft = isRtl ? "100%" : "0%";
+  const finalDividerLeft = isRtl ? "0%" : "100%";
 
   const [isInteractiveWipe, setIsInteractiveWipe] = useState(false);
 
@@ -56,14 +96,14 @@ export default function JourneyMask() {
 
       gsap.fromTo(
         mask,
-        { clipPath: "inset(0 100% 0 0)" },
-        { clipPath: "inset(0 0% 0 0)", ease: "none", scrollTrigger: stConfig }
+        { clipPath: initialClipPath },
+        { clipPath: finalClipPath, ease: "none", scrollTrigger: stConfig }
       );
 
       gsap.fromTo(
         divider,
-        { left: "0%" },
-        { left: "100%", ease: "none", scrollTrigger: stConfig }
+        { left: initialDividerLeft },
+        { left: finalDividerLeft, ease: "none", scrollTrigger: stConfig }
       );
 
       if (beforeTagRef.current) {
@@ -115,25 +155,52 @@ export default function JourneyMask() {
           }
         );
       }
+
+      if (scrollHintRef.current) {
+        gsap.to(scrollHintRef.current, {
+          opacity: 0,
+          y: 10,
+          ease: "power2.in",
+          scrollTrigger: {
+            trigger: track,
+            start: "top+=4% top",
+            end: "top+=20% top",
+            scrub: 0.8,
+          },
+        });
+      }
     });
 
-    return () => ctx.revert();
-  }, [isInteractiveWipe]);
+    const rafId = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      ctx.revert();
+    };
+  }, [
+    isInteractiveWipe,
+    initialClipPath,
+    finalClipPath,
+    initialDividerLeft,
+    finalDividerLeft,
+  ]);
 
   return (
     <div
       ref={trackRef}
-      id="journey"
+      id={id}
       className="relative"
-      style={{ height: isInteractiveWipe ? "300vh" : "auto" }}
+      style={{ height: isInteractiveWipe ? "200vh" : "auto" }}
     >
       {isInteractiveWipe ? (
-        /* ── DESKTOP INTERACTIVE WIPE VIEW ── */
+        /* ── INTERACTIVE SCROLL WIPE VIEW ── */
         <div className="sticky top-0 h-screen overflow-hidden">
           {/* BEFORE layer */}
           <div
             className="absolute inset-0 flex items-center justify-center"
-            style={{ background: "#7ECAC5" }}
+            style={{ background: beforeBg }}
           >
             <div
               className="absolute inset-0 pointer-events-none"
@@ -144,8 +211,8 @@ export default function JourneyMask() {
             />
             <div className="relative h-full w-full max-h-[70vh] sm:max-h-[74vh] lg:max-h-[72vh] flex items-end justify-center pb-2 sm:pb-4">
               <Image
-                src="/assets/journey-before.png"
-                alt="Before fitness transformation - starting workout routine"
+                src={beforeImage}
+                alt={beforeAlt}
                 width={600}
                 height={800}
                 priority={false}
@@ -159,9 +226,9 @@ export default function JourneyMask() {
             ref={maskRef}
             className="absolute inset-0 flex items-center justify-center"
             style={{
-              clipPath: "inset(0 100% 0 0)",
+              clipPath: initialClipPath,
               willChange: "clip-path",
-              background: "#F5EDDA",
+              background: afterBg,
             }}
           >
             <div
@@ -173,8 +240,8 @@ export default function JourneyMask() {
             />
             <div className="relative h-full w-full max-h-[70vh] sm:max-h-[74vh] lg:max-h-[72vh] flex items-end justify-center pb-2 sm:pb-4">
               <Image
-                src="/assets/journey-after.png"
-                alt="After fitness transformation - conditioned physique"
+                src={afterImage}
+                alt={afterAlt}
                 width={600}
                 height={800}
                 priority={false}
@@ -188,7 +255,7 @@ export default function JourneyMask() {
             ref={dividerRef}
             className="absolute top-0 bottom-0 z-30 pointer-events-none"
             style={{
-              left: "0%",
+              left: initialDividerLeft,
               transform: "translateX(-50%)",
               willChange: "left",
             }}
@@ -234,10 +301,10 @@ export default function JourneyMask() {
           <div className="absolute top-0 inset-x-0 z-20 flex flex-col items-center pt-24 sm:pt-28 lg:pt-24 pointer-events-none px-4">
             <div ref={headingRef} className="flex flex-col items-center text-center">
               <span className="block text-[11px] sm:text-xs font-black tracking-[0.25em] sm:tracking-[0.3em] uppercase text-center mb-1.5 sm:mb-2 text-[#FF3B30]">
-                The Transformation
+                {eyebrow}
               </span>
               <h2 className="text-center font-black uppercase tracking-tight text-3xl sm:text-5xl lg:text-6xl text-slate-950 leading-tight drop-shadow-sm">
-                Fat <span className="text-[#FF3B30]">To Fit</span> Journey
+                {titlePrefix} <span className="text-[#FF3B30]">{titleHighlight}</span> {titleSuffix}
               </h2>
             </div>
           </div>
@@ -252,7 +319,7 @@ export default function JourneyMask() {
                 BEFORE
               </span>
               <p className="text-xs sm:text-sm font-semibold text-white/95 leading-snug drop-shadow-md whitespace-nowrap lg:whitespace-normal">
-                Starting out, building consistency
+                {beforeLabel}
               </p>
             </div>
           </div>
@@ -267,62 +334,79 @@ export default function JourneyMask() {
                 AFTER
               </span>
               <p className="text-xs sm:text-sm font-black text-white leading-snug drop-shadow-sm whitespace-nowrap lg:whitespace-normal lg:text-right">
-                Strong, conditioned &amp; empowered
+                {afterLabel}
               </p>
+            </div>
+          </div>
+
+          {/* Subtle Scroll-to-Transform Hint */}
+          <div
+            ref={scrollHintRef}
+            className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 pointer-events-none"
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/35 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold tracking-wider uppercase shadow-lg">
+              <span>Scroll to transform</span>
+              <span className="animate-bounce inline-block">↓</span>
             </div>
           </div>
         </div>
       ) : (
-        /* ── MOBILE / REDUCED-MOTION RESPONSIVE COMPARISON ── */
+        /* ── REDUCED-MOTION RESPONSIVE COMPARISON ── */
         <div className="py-16 sm:py-20 px-6 sm:px-12 bg-slate-900 text-white">
           <div className="max-w-4xl mx-auto text-center mb-10">
             <span className="text-xs font-bold tracking-[0.25em] text-[#FF3B30] uppercase block mb-3">
-              The Transformation
+              {eyebrow}
             </span>
             <h2 className="text-3xl sm:text-5xl font-black uppercase tracking-tight mb-4">
-              Fat To Fit Journey
+              {titlePrefix} {titleHighlight} {titleSuffix}
             </h2>
             <p className="text-slate-400 text-sm leading-relaxed max-w-md mx-auto">
-              Real commitment leads to sustainable health, improved endurance, and strength.
+              {fallbackDescription}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
             {/* Before Card */}
-            <div className="rounded-3xl p-6 flex flex-col items-center text-center bg-[#7ECAC5] text-slate-900 shadow-xl">
+            <div
+              className="rounded-3xl p-6 flex flex-col items-center text-center text-slate-900 shadow-xl"
+              style={{ background: beforeBg }}
+            >
               <span className="text-[11px] font-black tracking-widest uppercase bg-black/20 text-white px-3.5 py-1 rounded-full mb-4">
                 BEFORE
               </span>
               <div className="relative h-64 w-full flex items-center justify-center">
                 <Image
-                  src="/assets/journey-before.png"
-                  alt="Before workout routine"
+                  src={beforeImage}
+                  alt={beforeAlt}
                   width={300}
                   height={400}
                   className="h-full w-auto object-contain object-bottom"
                 />
               </div>
               <p className="font-semibold text-sm mt-4 text-slate-800">
-                Starting out, building consistency.
+                {beforeLabel}.
               </p>
             </div>
 
             {/* After Card */}
-            <div className="rounded-3xl p-6 flex flex-col items-center text-center bg-[#F5EDDA] text-slate-900 shadow-xl">
+            <div
+              className="rounded-3xl p-6 flex flex-col items-center text-center text-slate-900 shadow-xl"
+              style={{ background: afterBg }}
+            >
               <span className="text-[11px] font-black tracking-widest uppercase bg-[#FF3B30] text-white px-3.5 py-1 rounded-full mb-4">
                 AFTER
               </span>
               <div className="relative h-64 w-full flex items-center justify-center">
                 <Image
-                  src="/assets/journey-after.png"
-                  alt="Conditioned physique"
+                  src={afterImage}
+                  alt={afterAlt}
                   width={300}
                   height={400}
                   className="h-full w-auto object-contain object-bottom"
                 />
               </div>
               <p className="font-semibold text-sm mt-4 text-slate-800">
-                Strong, conditioned, empowered.
+                {afterLabel}.
               </p>
             </div>
           </div>

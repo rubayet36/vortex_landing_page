@@ -25,15 +25,22 @@ export default function Pricing() {
     // Attempt dynamic fetch from database; fall back seamlessly to SITE_CONFIG
     getPackagesData().then((data) => {
       if (data && data.length > 0) {
-        const mapped: MembershipPlan[] = data.map((d) => ({
-          id: d.id as any,
-          name: d.name,
-          duration: d.duration,
-          months: d.id === "starter" ? 1 : d.id === "growth" ? 3 : d.id === "advance" ? 6 : 12,
-          tagline: d.tagline,
-          priceBDT: Number(d.price),
-          features: d.features,
-        }));
+        const mapped: MembershipPlan[] = data.map((d) => {
+          const fallback = SITE_CONFIG.plans.find((p) => p.id === d.id);
+          return {
+            id: d.id as MembershipPlan["id"],
+            name: d.name,
+            duration: d.duration,
+            months:
+              fallback?.months ??
+              (d.id === "starter" ? 1 : d.id === "growth" ? 3 : d.id === "advance" ? 6 : 12),
+            tagline: d.tagline,
+            priceBDT: Number(d.price),
+            discountBDT: fallback?.discountBDT,
+            badge: fallback?.badge,
+            features: d.features,
+          };
+        });
         setPlans(mapped);
       }
     });
@@ -77,7 +84,7 @@ export default function Pricing() {
       ScrollTrigger.create({
         trigger: pinSection,
         start: "top top",
-        end: "+=" + totalPlans * 90 + "%",
+        end: "+=" + totalPlans * 65 + "%",
         pin: true,
         scrub: true,
         onUpdate: (self) => {
@@ -242,14 +249,21 @@ export default function Pricing() {
                       }}
                     >
                       <div>
-                        <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                          {plan.name} Plan
-                        </h3>
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                            {plan.name} Plan
+                          </h3>
+                          {plan.badge && (
+                            <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#FF3B30] text-white shadow-sm">
+                              {plan.badge}
+                            </span>
+                          )}
+                        </div>
                         <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
                           {plan.tagline}
                         </p>
 
-                        <div className="mt-4 sm:mt-5 mb-4 sm:mb-5 flex items-baseline">
+                        <div className="mt-4 sm:mt-5 mb-1 flex items-baseline">
                           <span className="text-base sm:text-lg font-bold text-slate-400 mr-0.5">৳</span>
                           <span className="text-3xl sm:text-5xl font-black text-slate-950 tracking-tight">
                             {plan.priceBDT.toLocaleString()}
@@ -259,25 +273,36 @@ export default function Pricing() {
                           </span>
                         </div>
 
+                        <div className="flex items-center gap-2 mb-4 sm:mb-5">
+                          <span className="text-xs font-bold text-slate-500">
+                            ≈ ৳{Math.round(plan.priceBDT / Math.max(1, plan.months)).toLocaleString()}/mo
+                          </span>
+                          {plan.discountBDT && plan.discountBDT > 0 ? (
+                            <span className="text-[10px] font-extrabold uppercase tracking-wider bg-red-50 text-[#FF3B30] border border-red-200 px-2 py-0.5 rounded-full">
+                              Save ৳{plan.discountBDT.toLocaleString()}
+                            </span>
+                          ) : null}
+                        </div>
+
                         <Link
                           href={`/join?plan=${plan.id}`}
-                          className="w-full block text-center py-3 sm:py-3.5 px-4 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-900 bg-slate-100 hover:bg-[#FF3B30] hover:text-white transition-all duration-200 shadow-sm"
+                          className="w-full block text-center py-3 sm:py-3.5 px-4 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white bg-[#FF3B30] hover:bg-[#E02E24] transition-all duration-200 shadow-lg shadow-red-500/20"
                         >
                           Select {plan.name}
                         </Link>
                       </div>
 
-                      {/* Verified Gym Benefits */}
+                      {/* Confirmed Fee Breakdown */}
                       <div className="bg-[#F8F9FA] rounded-[20px] sm:rounded-[22px] p-4 sm:p-5 space-y-2 sm:space-y-2.5 mt-3 sm:mt-4">
                         <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase block mb-1">
-                          Included Facilities
+                          Pricing Breakdown
                         </span>
                         {plan.features.map((feat, fIdx) => (
                           <div
                             key={fIdx}
                             className="flex items-center gap-2 sm:gap-2.5 text-xs font-medium text-slate-700"
                           >
-                            <span className="w-4 h-4 rounded-full bg-emerald-100 flex items-center justify-center text-[9px] font-bold text-emerald-700 flex-shrink-0">
+                            <span className="w-4 h-4 rounded-full bg-red-50 flex items-center justify-center text-[9px] font-bold text-[#FF3B30] flex-shrink-0">
                               ✓
                             </span>
                             <span>{feat}</span>
@@ -330,12 +355,15 @@ export default function Pricing() {
                 </div>
 
                 <div className="bg-[#F8F9FA] rounded-[20px] p-4 sm:p-5 space-y-2 mt-6">
+                  <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase block mb-1">
+                    Pricing Breakdown
+                  </span>
                   {plan.features.map((feat, fIdx) => (
                     <div
                       key={fIdx}
                       className="flex items-center gap-2 text-xs font-medium text-slate-700"
                     >
-                      <span className="w-4 h-4 rounded-full bg-emerald-100 flex items-center justify-center text-[9px] font-bold text-emerald-700 flex-shrink-0">
+                      <span className="w-4 h-4 rounded-full bg-red-50 flex items-center justify-center text-[9px] font-bold text-[#FF3B30] flex-shrink-0">
                         ✓
                       </span>
                       <span>{feat}</span>

@@ -16,9 +16,9 @@ export default function Navbar({ activePage = "home" }: NavbarProps) {
   return (
     <div className="w-full flex justify-center pointer-events-none">
       {/* Sticky Top Notch */}
-      <nav className="pointer-events-auto relative flex items-center justify-between gap-8 sm:gap-12 py-2.5 sm:py-3 px-6 sm:px-12 bg-white/95 backdrop-blur-md rounded-b-[22px] sm:rounded-b-[26px] shadow-lg border-x border-b border-slate-200/80">
+      <nav className="pointer-events-auto relative flex items-center justify-between gap-5 lg:gap-9 py-2.5 sm:py-3 px-5 sm:px-8 lg:px-10 bg-white/95 backdrop-blur-md rounded-b-[22px] sm:rounded-b-[26px] shadow-lg border-x border-b border-slate-200/80">
         {/* Left Navigation Links */}
-        <div className="hidden md:flex items-center space-x-10">
+        <div className="hidden md:flex items-center space-x-6 lg:space-x-8">
           <Link
             href="/"
             className={`text-sm font-semibold transition-colors hover:text-[#FF3B30] ${
@@ -34,6 +34,12 @@ export default function Navbar({ activePage = "home" }: NavbarProps) {
             }`}
           >
             About
+          </Link>
+          <Link
+            href="/#timings"
+            className="text-sm font-semibold text-slate-600 transition-colors hover:text-[#FF3B30]"
+          >
+            Timings
           </Link>
         </div>
 
@@ -55,7 +61,7 @@ export default function Navbar({ activePage = "home" }: NavbarProps) {
         </Link>
 
         {/* Right Navigation Links & Join CTA */}
-        <div className="hidden md:flex items-center space-x-8">
+        <div className="hidden md:flex items-center space-x-6 lg:space-x-7">
           <Link
             href="/#facilities"
             className={`text-sm font-semibold transition-colors hover:text-[#FF3B30] ${
@@ -65,16 +71,14 @@ export default function Navbar({ activePage = "home" }: NavbarProps) {
             Facilities
           </Link>
           <Link
-            href="/#contact"
-            className={`text-sm font-semibold transition-colors hover:text-[#FF3B30] ${
-              activePage === "contact" ? "text-slate-950 font-bold" : "text-slate-600"
-            }`}
+            href="/#pricing"
+            className="text-sm font-semibold text-slate-600 transition-colors hover:text-[#FF3B30]"
           >
-            Contact
+            Pricing
           </Link>
           <Link
             href="/join"
-            className="bg-[#FF3B30] hover:bg-[#E02E24] text-white text-xs font-extrabold px-5 py-2.5 rounded-full uppercase tracking-wider transition-all shadow-md hover:shadow-red-500/30"
+            className="bg-[#FF3B30] hover:bg-[#E02E24] text-white text-xs font-extrabold px-5 py-2.5 rounded-full uppercase tracking-wider transition-all shadow-md hover:shadow-red-500/30 whitespace-nowrap"
           >
             JOIN NOW
           </Link>
@@ -93,7 +97,7 @@ export default function Navbar({ activePage = "home" }: NavbarProps) {
 
         {/* Mobile menu dropdown */}
         {mobileMenuOpen && (
-          <div className="md:hidden absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-2xl border border-slate-100 flex flex-col space-y-3.5 animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="md:hidden absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-2xl border border-slate-100 flex flex-col space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
             <Link
               href="/"
               onClick={() => setMobileMenuOpen(false)}
@@ -114,6 +118,27 @@ export default function Navbar({ activePage = "home" }: NavbarProps) {
               className="text-sm font-semibold text-slate-800 hover:text-[#FF3B30] py-1"
             >
               Facilities
+            </Link>
+            <Link
+              href="/#plan-finder"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-sm font-semibold text-slate-800 hover:text-[#FF3B30] py-1"
+            >
+              BMI Calculator
+            </Link>
+            <Link
+              href="/#timings"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-sm font-semibold text-slate-800 hover:text-[#FF3B30] py-1"
+            >
+              Timings
+            </Link>
+            <Link
+              href="/#pricing"
+              onClick={() => setMobileMenuOpen(false)}
+              className="text-sm font-semibold text-slate-800 hover:text-[#FF3B30] py-1"
+            >
+              Pricing
             </Link>
             <Link
               href="/#contact"

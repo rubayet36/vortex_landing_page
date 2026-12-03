@@ -238,7 +238,7 @@ export default function AboutBento() {
 
           {/* Lat Pulldown Photo */}
           <div
-            className="bento-card relative h-[360px] sm:h-[400px] w-full rounded-[28px] overflow-hidden bg-slate-900 shadow-md border border-slate-100 cursor-pointer"
+            className="bento-card relative h-[360px] sm:h-[400px] w-full rounded-[28px] overflow-hidden bg-slate-900 shadow-md border border-slate-100"
             style={{ transformStyle: "preserve-3d" }}
           >
             <div className="card-glow absolute inset-0 z-10 pointer-events-none rounded-[28px] opacity-0" />
@@ -252,7 +252,7 @@ export default function AboutBento() {
 
           {/* Community Driven Card */}
           <div
-            className="bento-card rounded-[28px] bg-[#FA4A42] p-7 sm:p-8 text-white shadow-md flex flex-col justify-between min-h-[220px] cursor-pointer relative overflow-hidden"
+            className="bento-card rounded-[28px] bg-[#FA4A42] p-7 sm:p-8 text-white shadow-md flex flex-col justify-between min-h-[220px] relative overflow-hidden"
             style={{ transformStyle: "preserve-3d" }}
           >
             <div className="card-glow absolute inset-0 z-0 pointer-events-none rounded-[28px] opacity-0" />
@@ -276,7 +276,7 @@ export default function AboutBento() {
 
           {/* Progress Not Perfection Card */}
           <div
-            className="bento-card rounded-[28px] bg-[#FDE4E1] p-7 sm:p-8 text-slate-900 shadow-sm flex flex-col justify-between min-h-[220px] cursor-pointer relative overflow-hidden"
+            className="bento-card rounded-[28px] bg-[#FDE4E1] p-7 sm:p-8 text-slate-900 shadow-sm flex flex-col justify-between min-h-[220px] relative overflow-hidden"
             style={{ transformStyle: "preserve-3d" }}
           >
             <div className="card-glow absolute inset-0 z-0 pointer-events-none rounded-[28px] opacity-0" />
@@ -297,7 +297,7 @@ export default function AboutBento() {
 
           {/* Outdoor Dips Photo */}
           <div
-            className="bento-card relative h-[360px] sm:h-[400px] w-full rounded-[28px] overflow-hidden bg-slate-900 shadow-md border border-slate-100 cursor-pointer"
+            className="bento-card relative h-[360px] sm:h-[400px] w-full rounded-[28px] overflow-hidden bg-slate-900 shadow-md border border-slate-100"
             style={{ transformStyle: "preserve-3d" }}
           >
             <div className="card-glow absolute inset-0 z-10 pointer-events-none rounded-[28px] opacity-0" />
@@ -315,7 +315,7 @@ export default function AboutBento() {
 
           {/* Lifters Wide Photo */}
           <div
-            className="bento-card relative h-[230px] sm:h-[260px] w-full rounded-[28px] overflow-hidden bg-slate-900 shadow-md border border-slate-100 cursor-pointer"
+            className="bento-card relative h-[230px] sm:h-[260px] w-full rounded-[28px] overflow-hidden bg-slate-900 shadow-md border border-slate-100"
             style={{ transformStyle: "preserve-3d" }}
           >
             <div className="card-glow absolute inset-0 z-10 pointer-events-none rounded-[28px] opacity-0" />
@@ -329,7 +329,7 @@ export default function AboutBento() {
 
           {/* Integrity Movement Card */}
           <div
-            className="bento-card rounded-[28px] bg-[#FF5B5B] p-7 sm:p-8 text-white shadow-md flex flex-col justify-between min-h-[200px] cursor-pointer relative overflow-hidden"
+            className="bento-card rounded-[28px] bg-[#FF5B5B] p-7 sm:p-8 text-white shadow-md flex flex-col justify-between min-h-[200px] relative overflow-hidden"
             style={{ transformStyle: "preserve-3d" }}
           >
             <div className="card-glow absolute inset-0 z-0 pointer-events-none rounded-[28px] opacity-0" />
@@ -347,16 +347,25 @@ export default function AboutBento() {
             </div>
           </div>
 
-          {/* 3 Square Detail Images */}
+          {/* 3 Square Detail Images (Authentic Vortex Gym Interior) */}
           <div className="grid grid-cols-3 gap-3.5">
             {[
-              { src: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=400&auto=format&fit=crop&q=80", alt: "Gym kettlebell" },
-              { src: "https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=400&auto=format&fit=crop&q=80", alt: "Athlete tying shoes" },
-              { src: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400&auto=format&fit=crop&q=80", alt: "Weight barbell plates" },
+              {
+                src: "https://pub-b81698486cb3441aaac2d6789999813d.r2.dev/images/Refined%20gym%20interior%20with%20red%20accents-3.png",
+                alt: "Vortex Fitness Club training floor with red accents",
+              },
+              {
+                src: "https://pub-b81698486cb3441aaac2d6789999813d.r2.dev/images/Balanced%20light%20in%20a%20professional%20gym-8.png",
+                alt: "Vortex Fitness Club strength equipment area",
+              },
+              {
+                src: "https://pub-b81698486cb3441aaac2d6789999813d.r2.dev/images/Balanced%20Gym%20Interior%20Light-11.png",
+                alt: "Vortex Fitness Club modern training setup",
+              },
             ].map(({ src, alt }) => (
               <div
                 key={src}
-                className="bento-card relative aspect-square rounded-2xl overflow-hidden bg-slate-900 border border-slate-100 cursor-pointer"
+                className="bento-card relative aspect-square rounded-2xl overflow-hidden bg-slate-900 border border-slate-100"
                 style={{ transformStyle: "preserve-3d" }}
               >
                 <div className="card-glow absolute inset-0 z-10 pointer-events-none rounded-2xl opacity-0" />

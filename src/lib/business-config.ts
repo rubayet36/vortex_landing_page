@@ -19,12 +19,15 @@
  *     - Growth: ৳5,000 (Admission 2,000/- + Monthly 4,500/- - Discount 1,500/-)
  *     - Advance: ৳8,000 (Admission 2,000/- + Monthly 9,000/- - Discount 3,000/-)
  *     - Professional: ৳12,000 (Admission 2,000/- + Monthly 18,000/- - Discount 8,000/-)
+ *   - Contact Phone (Confirmed via official timing graphic Dec 3, 2026):
+ *     01771581633 (+8801771581633)
+ *   - Operating & Dedicated Male/Female Hours (Confirmed via official timing graphic Dec 3, 2026):
+ *     - Saturday–Thursday: 07:00 AM–01:00 PM (Only Male), 01:00 PM–05:00 PM (Only Female), 05:00 PM–11:00 PM (Only Male)
+ *     - Friday (Open Full Day): 07:00 AM–12:00 PM (Only Male), 12:00 PM–05:00 PM (Only Female), 05:00 PM–11:00 PM (Only Male)
  *
  * [AWAITING OWNER CONFIRMATION]:
  *   - Contact Email: "info@vortexfitness.com"
  *     (Sourced from repository template; pending confirmation if active or needs @vortexfitnessclub.xyz)
- *   - Phone & WhatsApp: Omitted from public UI until owner provides real number
- *   - Operating & Female Hours: Not yet declared
  * ============================================================================
  */
 
@@ -37,6 +40,21 @@ export interface GoogleBusinessProfileConfig {
   confirmationStatus: "CONFIRMED";
 }
 
+export interface TimingSlot {
+  startHour: number; // 24-hour format (e.g. 7 = 07:00 AM, 13 = 01:00 PM)
+  endHour: number;
+  label: string;
+  audience: "ONLY MALE" | "ONLY FEMALE";
+  isFemaleOnly: boolean;
+}
+
+export interface DayScheduleGroup {
+  id: "sat-thu" | "friday";
+  title: string;
+  badge?: string;
+  slots: TimingSlot[];
+}
+
 export interface MembershipPlan {
   id: "starter" | "growth" | "advance" | "professional";
   name: string;
@@ -44,6 +62,8 @@ export interface MembershipPlan {
   months: number;
   tagline: string;
   priceBDT: number;
+  discountBDT?: number;
+  badge?: string;
   features: string[];
   confirmationStatus?: "CONFIRMED" | "AWAITING_OWNER_CONFIRMATION";
 }
@@ -64,6 +84,9 @@ export const SITE_CONFIG = {
     confirmationStatus: "CONFIRMED",
   } as GoogleBusinessProfileConfig,
   contact: {
+    phone: "01771581633",
+    phoneE164: "+8801771581633",
+    phoneConfirmationStatus: "CONFIRMED",
     email: "info@vortexfitness.com",
     emailConfirmationStatus: "AWAITING_OWNER_CONFIRMATION",
     address: {
@@ -80,6 +103,68 @@ export const SITE_CONFIG = {
       addressConfirmationStatus: "CONFIRMED",
     },
   },
+  timings: {
+    timezone: "Asia/Dhaka",
+    summary: "Open Daily 7:00 AM – 11:00 PM (Dedicated Male & Female Slots)",
+    confirmationStatus: "CONFIRMED",
+    groups: [
+      {
+        id: "sat-thu",
+        title: "Saturday – Thursday",
+        slots: [
+          {
+            startHour: 7,
+            endHour: 13,
+            label: "07:00 AM – 01:00 PM",
+            audience: "ONLY MALE",
+            isFemaleOnly: false,
+          },
+          {
+            startHour: 13,
+            endHour: 17,
+            label: "01:00 PM – 05:00 PM",
+            audience: "ONLY FEMALE",
+            isFemaleOnly: true,
+          },
+          {
+            startHour: 17,
+            endHour: 23,
+            label: "05:00 PM – 11:00 PM",
+            audience: "ONLY MALE",
+            isFemaleOnly: false,
+          },
+        ],
+      },
+      {
+        id: "friday",
+        title: "Friday",
+        badge: "Now Open Full Day",
+        slots: [
+          {
+            startHour: 7,
+            endHour: 12,
+            label: "07:00 AM – 12:00 PM",
+            audience: "ONLY MALE",
+            isFemaleOnly: false,
+          },
+          {
+            startHour: 12,
+            endHour: 17,
+            label: "12:00 PM – 05:00 PM",
+            audience: "ONLY FEMALE",
+            isFemaleOnly: true,
+          },
+          {
+            startHour: 17,
+            endHour: 23,
+            label: "05:00 PM – 11:00 PM",
+            audience: "ONLY MALE",
+            isFemaleOnly: false,
+          },
+        ],
+      },
+    ] as DayScheduleGroup[],
+  },
   plans: [
     {
       id: "starter",
@@ -88,6 +173,7 @@ export const SITE_CONFIG = {
       months: 1,
       tagline: "Essential access for beginners",
       priceBDT: 3500,
+      discountBDT: 0,
       features: [
         "Admission 2,000/-",
         "Monthly 1,500/-",
@@ -101,6 +187,8 @@ export const SITE_CONFIG = {
       months: 3,
       tagline: "Ideal for steady progress & results",
       priceBDT: 5000,
+      discountBDT: 1500,
+      badge: "Most Popular",
       features: [
         "Admission 2,000/-",
         "Monthly 4,500/-",
@@ -115,6 +203,7 @@ export const SITE_CONFIG = {
       months: 6,
       tagline: "Comprehensive training & conditioning",
       priceBDT: 8000,
+      discountBDT: 3000,
       features: [
         "Admission 2,000/-",
         "Monthly 9,000/-",
@@ -129,6 +218,8 @@ export const SITE_CONFIG = {
       months: 12,
       tagline: "Year-round peak performance & perks",
       priceBDT: 12000,
+      discountBDT: 8000,
+      badge: "Best Value",
       features: [
         "Admission 2,000/-",
         "Monthly 18,000/-",

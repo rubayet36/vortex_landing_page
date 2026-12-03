@@ -141,7 +141,7 @@ export default function Footer() {
             </div>
 
             <p className="text-xs text-slate-400">
-              Single dedicated facility in Banasree. Consultation appointments and workout sessions available daily.
+              {SITE_CONFIG.timings.summary}. Single dedicated facility in Banasree.
             </p>
           </div>
 
@@ -166,8 +166,18 @@ export default function Footer() {
                       Transformation
                     </Link>
                   </li>
+                  <li>
+                    <Link href="/#plan-finder" className="hover:text-[#FF3B30] transition-colors">
+                      BMI Calculator
+                    </Link>
+                  </li>
                 </ul>
                 <ul className="space-y-2.5">
+                  <li>
+                    <Link href="/#timings" className="hover:text-[#FF3B30] transition-colors">
+                      Gym Timings
+                    </Link>
+                  </li>
                   <li>
                     <Link href="/#pricing" className="hover:text-[#FF3B30] transition-colors">
                       Membership Plans
