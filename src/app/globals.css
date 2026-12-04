@@ -29,6 +29,25 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Subtle compositor-friendly nudge for mobile scroll-down hints */
+@keyframes scroll-hint-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateY(4px);
+    opacity: 1;
+  }
+}
+
+.scroll-hint-arrow {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: scroll-hint-nudge 1.6s ease-in-out infinite;
+  }
+}
+
 /* Hide default browser scrollbar while keeping smooth scrolling functionality */
 html,
 body {

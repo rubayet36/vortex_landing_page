@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ChevronsDown } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SITE_CONFIG, MembershipPlan } from "@/lib/business-config";
@@ -141,6 +142,23 @@ export default function Pricing() {
     }
   };
 
+  const scrollToNextFromPricing = () => {
+    if (activeIndex < plans.length - 1) {
+      scrollToPlan(activeIndex + 1);
+      return;
+    }
+    const contactEl = document.getElementById("contact");
+    if (contactEl) {
+      contactEl.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    if (!pinSectionRef.current) return;
+    const st = ScrollTrigger.getAll().find((t) => t.trigger === pinSectionRef.current);
+    if (st) {
+      window.scrollTo({ top: st.end + 24, behavior: "smooth" });
+    }
+  };
+
   return (
     <section
       ref={sectionRef}
@@ -159,15 +177,38 @@ export default function Pricing() {
           <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
             Choose a training plan aligned with your lifestyle. All memberships grant access to our facilities in Banasree.
           </p>
+
+          {/* Mobile Scroll-Down Sign (Header) */}
+          <div className="lg:hidden mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                if (isPinned && pinSectionRef.current) {
+                  pinSectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+                } else {
+                  window.scrollBy({ top: 280, behavior: "smooth" });
+                }
+              }}
+              className="inline-flex items-center gap-2 min-h-[38px] px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 backdrop-blur-md border border-white/15 text-slate-100 text-[11px] font-bold tracking-[0.14em] uppercase shadow-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF3B30] cursor-pointer"
+            >
+              <span>Scroll down to compare plans</span>
+              <ChevronsDown
+                size={15}
+                strokeWidth={2.5}
+                aria-hidden="true"
+                className="text-[#FF3B30] scroll-hint-arrow flex-shrink-0"
+              />
+            </button>
+          </div>
         </div>
 
         {/* ── PINNED INTERACTIVE VIEW (Mobile & Desktop) ── */}
         {isPinned ? (
           <div
             ref={pinSectionRef}
-            className="pin-section min-h-screen w-full flex items-center justify-center py-8 sm:py-12"
+            className="pin-section min-h-screen w-full flex items-center justify-center py-6 sm:py-12"
           >
-            <div className="content w-full flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-8 lg:gap-24 relative">
+            <div className="content w-full flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-4 sm:gap-6 lg:gap-24 relative">
               {/* Mobile Package Indicator Pills */}
               <div className="flex lg:hidden flex-wrap items-center justify-center gap-2 w-full max-w-sm pb-1">
                 {plans.map((plan, idx) => {
@@ -312,6 +353,27 @@ export default function Pricing() {
                     </div>
                   );
                 })}
+              </div>
+
+              {/* Mobile Scroll-Down Sign inside Pinned Pricing View */}
+              <div className="flex lg:hidden justify-center w-full pt-1">
+                <button
+                  type="button"
+                  onClick={scrollToNextFromPricing}
+                  className="inline-flex items-center gap-2 min-h-[38px] px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 backdrop-blur-md border border-white/15 text-white text-[11px] font-bold tracking-[0.14em] uppercase shadow-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF3B30] cursor-pointer"
+                >
+                  <span>
+                    {activeIndex < plans.length - 1
+                      ? `Scroll down for ${plans[activeIndex + 1].name} (${activeIndex + 1}/${plans.length})`
+                      : "Scroll down to continue"}
+                  </span>
+                  <ChevronsDown
+                    size={15}
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                    className="text-[#FF3B30] scroll-hint-arrow flex-shrink-0"
+                  />
+                </button>
               </div>
             </div>
           </div>

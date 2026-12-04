@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Users, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Users, ShieldCheck, ChevronsDown } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -226,6 +226,23 @@ export default function AboutBento() {
             expert trainers, dynamic programs, and a supportive community.
           </p>
         </div>
+
+        {/* Mobile Scroll-Down Sign */}
+        <div className="md:hidden mt-6 flex justify-center">
+          <button
+            type="button"
+            onClick={() => gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            className="inline-flex items-center gap-2 min-h-[38px] px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200/80 active:scale-95 border border-slate-200/90 text-slate-800 text-[11px] font-bold tracking-[0.14em] uppercase shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF3B30] cursor-pointer"
+          >
+            <span>Scroll down to explore</span>
+            <ChevronsDown
+              size={15}
+              strokeWidth={2.5}
+              aria-hidden="true"
+              className="text-[#FF3B30] scroll-hint-arrow flex-shrink-0"
+            />
+          </button>
+        </div>
       </div>
 
       {/* ── Bento 3-Column Grid ────────────────────────────────────────── */}
@@ -379,6 +396,22 @@ export default function AboutBento() {
             ))}
           </div>
         </div>
+      </div>
+
+      {/* Mobile Bottom Scroll-Down Sign */}
+      <div className="md:hidden mt-8 flex justify-center">
+        <a
+          href="#facilities"
+          className="inline-flex items-center gap-2 min-h-[38px] px-4 py-2 rounded-full bg-slate-950 hover:bg-slate-800 active:scale-95 text-white text-[11px] font-bold tracking-[0.14em] uppercase shadow-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF3B30]"
+        >
+          <span>Scroll down for facilities</span>
+          <ChevronsDown
+            size={15}
+            strokeWidth={2.5}
+            aria-hidden="true"
+            className="text-[#FF3B30] scroll-hint-arrow flex-shrink-0"
+          />
+        </a>
       </div>
     </section>
   );

@@ -36,11 +36,11 @@ export default function JourneyMask({
   direction = "ltr",
   beforeImage = "/assets/journey-before.png",
   beforeAlt = "Before fitness transformation - starting workout routine",
-  beforeBg = "#7ECAC5",
+  beforeBg = "#7FCFAC",
   beforeLabel = "Starting out, building consistency",
   afterImage = "/assets/journey-after.png",
   afterAlt = "After fitness transformation - conditioned physique",
-  afterBg = "#F5EDDA",
+  afterBg = "#FBEDD0",
   afterLabel = "Strong, conditioned & empowered",
   fallbackDescription = "Real commitment leads to sustainable health, improved endurance, and strength.",
 }: JourneyMaskProps) {
@@ -87,61 +87,66 @@ export default function JourneyMask({
     if (!track || !mask || !divider) return;
 
     const ctx = gsap.context(() => {
-      const stConfig: ScrollTrigger.Vars = {
-        trigger: track,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: 1.4,
-      };
+      // Single synchronized timeline locked to the exact sticky wipe travel
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: track,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+        },
+      });
 
-      gsap.fromTo(
+      // 0% -> 100%: Wipe AFTER layer & move divider line
+      tl.fromTo(
         mask,
         { clipPath: initialClipPath },
-        { clipPath: finalClipPath, ease: "none", scrollTrigger: stConfig }
+        { clipPath: finalClipPath, ease: "none", duration: 1 },
+        0
       );
 
-      gsap.fromTo(
+      tl.fromTo(
         divider,
         { left: initialDividerLeft },
-        { left: finalDividerLeft, ease: "none", scrollTrigger: stConfig }
+        { left: finalDividerLeft, ease: "none", duration: 1 },
+        0
       );
 
-      if (beforeTagRef.current) {
-        gsap.to(beforeTagRef.current, {
-          opacity: 0,
-          scale: 0.92,
-          ease: "power2.in",
-          scrollTrigger: {
-            trigger: track,
-            start: "top+=15% top",
-            end: "top+=45%  top",
-            scrub: 1.4,
-          },
-        });
+      // 4% -> 22%: Fade out scroll hint once user starts wiping
+      if (scrollHintRef.current) {
+        tl.fromTo(
+          scrollHintRef.current,
+          { autoAlpha: 1, y: 0 },
+          { autoAlpha: 0, y: 10, ease: "power2.in", duration: 0.18 },
+          0.04
+        );
       }
 
+      // 18% -> 44%: Fade out BEFORE tag before wipe crosses center
+      if (beforeTagRef.current) {
+        tl.fromTo(
+          beforeTagRef.current,
+          { autoAlpha: 1, scale: 1 },
+          { autoAlpha: 0, scale: 0.92, ease: "power2.in", duration: 0.26 },
+          0.18
+        );
+      }
+
+      // 46% -> 72%: Fade in AFTER tag once wipe crosses center, staying visible to 100%
       if (afterTagRef.current) {
-        gsap.fromTo(
+        tl.fromTo(
           afterTagRef.current,
-          { opacity: 0, scale: 0.92 },
-          {
-            opacity: 1,
-            scale: 1,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: track,
-              start: "top+=30% top",
-              end: "top+=65%  top",
-              scrub: 1.4,
-            },
-          }
+          { autoAlpha: 0, scale: 0.92 },
+          { autoAlpha: 1, scale: 1, ease: "power2.out", duration: 0.26 },
+          0.46
         );
       }
 
       if (headingRef.current) {
         gsap.fromTo(
           headingRef.current,
-          { opacity: 0, y: 30 },
+          { opacity: 0, y: 24 },
           {
             opacity: 1,
             y: 0,
@@ -155,28 +160,17 @@ export default function JourneyMask({
           }
         );
       }
+    }, track);
 
-      if (scrollHintRef.current) {
-        gsap.to(scrollHintRef.current, {
-          opacity: 0,
-          y: 10,
-          ease: "power2.in",
-          scrollTrigger: {
-            trigger: track,
-            start: "top+=4% top",
-            end: "top+=20% top",
-            scrub: 0.8,
-          },
-        });
-      }
-    });
-
-    const rafId = requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
-    });
+    const refreshTriggers = () => ScrollTrigger.refresh();
+    const rafId = requestAnimationFrame(refreshTriggers);
+    const timerId = window.setTimeout(refreshTriggers, 350);
+    window.addEventListener("load", refreshTriggers, { once: true });
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+      window.removeEventListener("load", refreshTriggers);
       ctx.revert();
     };
   }, [
@@ -196,29 +190,38 @@ export default function JourneyMask({
     >
       {isInteractiveWipe ? (
         /* ── INTERACTIVE SCROLL WIPE VIEW ── */
-        <div className="sticky top-0 h-screen overflow-hidden">
+        <div className="sticky top-0 h-screen h-[100dvh] overflow-hidden">
           {/* BEFORE layer */}
           <div
             className="absolute inset-0 flex items-center justify-center"
             style={{ background: beforeBg }}
           >
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  "radial-gradient(ellipse 70% 70% at 50% 50%, transparent 40%, rgba(0,0,0,0.22) 100%)",
-              }}
-            />
-            <div className="relative h-full w-full max-h-[70vh] sm:max-h-[74vh] lg:max-h-[72vh] flex items-end justify-center pb-2 sm:pb-4">
+            <div className="relative h-full w-full pt-44 pb-14 sm:pt-52 sm:pb-16 lg:pt-32 lg:pb-10 px-2 flex items-center justify-center">
               <Image
                 src={beforeImage}
                 alt={beforeAlt}
                 width={600}
-                height={800}
+                height={600}
                 priority={false}
-                className="h-full w-auto object-contain object-bottom"
+                className="max-h-full max-w-full h-auto w-auto object-contain"
+                style={{
+                  WebkitMaskImage:
+                    "linear-gradient(to bottom, transparent 0%, #000 3%, #000 97%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%)",
+                  WebkitMaskComposite: "source-in",
+                  maskImage:
+                    "linear-gradient(to bottom, transparent 0%, #000 3%, #000 97%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%)",
+                  maskComposite: "intersect",
+                }}
               />
             </div>
+            {/* Vignette layered ABOVE image so background and illustration blend seamlessly */}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  "radial-gradient(ellipse 75% 75% at 50% 55%, transparent 45%, rgba(0,0,0,0.18) 100%)",
+              }}
+            />
           </div>
 
           {/* AFTER layer */}
@@ -231,23 +234,32 @@ export default function JourneyMask({
               background: afterBg,
             }}
           >
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  "radial-gradient(ellipse 70% 70% at 50% 50%, transparent 40%, rgba(0,0,0,0.15) 100%)",
-              }}
-            />
-            <div className="relative h-full w-full max-h-[70vh] sm:max-h-[74vh] lg:max-h-[72vh] flex items-end justify-center pb-2 sm:pb-4">
+            <div className="relative h-full w-full pt-44 pb-14 sm:pt-52 sm:pb-16 lg:pt-32 lg:pb-10 px-2 flex items-center justify-center">
               <Image
                 src={afterImage}
                 alt={afterAlt}
                 width={600}
-                height={800}
+                height={600}
                 priority={false}
-                className="h-full w-auto object-contain object-bottom"
+                className="max-h-full max-w-full h-auto w-auto object-contain"
+                style={{
+                  WebkitMaskImage:
+                    "linear-gradient(to bottom, transparent 0%, #000 3%, #000 97%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%)",
+                  WebkitMaskComposite: "source-in",
+                  maskImage:
+                    "linear-gradient(to bottom, transparent 0%, #000 3%, #000 97%, transparent 100%), linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%)",
+                  maskComposite: "intersect",
+                }}
               />
             </div>
+            {/* Vignette layered ABOVE image so background and illustration blend seamlessly */}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  "radial-gradient(ellipse 75% 75% at 50% 55%, transparent 45%, rgba(0,0,0,0.14) 100%)",
+              }}
+            />
           </div>
 
           {/* Moving divider line */}
@@ -270,15 +282,13 @@ export default function JourneyMask({
               }}
             />
             <div
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center gap-1 px-3"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center gap-1 h-9 min-w-9 sm:h-10 sm:min-w-10 px-2.5 sm:px-3"
               style={{
-                height: 40,
-                minWidth: 40,
                 background: "#FF3B30",
                 boxShadow: "0 4px 28px rgba(255,59,48,0.55)",
               }}
             >
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                 <path
                   d="M6 4L2 9l4 5"
                   stroke="#fff"
@@ -298,55 +308,55 @@ export default function JourneyMask({
           </div>
 
           {/* Heading - Placed cleanly below fixed navbar */}
-          <div className="absolute top-0 inset-x-0 z-20 flex flex-col items-center pt-24 sm:pt-28 lg:pt-24 pointer-events-none px-4">
-            <div ref={headingRef} className="flex flex-col items-center text-center">
-              <span className="block text-[11px] sm:text-xs font-black tracking-[0.25em] sm:tracking-[0.3em] uppercase text-center mb-1.5 sm:mb-2 text-[#FF3B30]">
+          <div className="absolute top-0 inset-x-0 z-20 pointer-events-none flex flex-col items-center pt-20 sm:pt-24 lg:pt-24 px-4">
+            <div ref={headingRef} className="flex flex-col items-center text-center max-w-full">
+              <span className="block text-[10px] sm:text-xs font-black tracking-[0.22em] sm:tracking-[0.3em] uppercase text-center mb-1 sm:mb-2 text-[#FF3B30]">
                 {eyebrow}
               </span>
-              <h2 className="text-center font-black uppercase tracking-tight text-3xl sm:text-5xl lg:text-6xl text-slate-950 leading-tight drop-shadow-sm">
+              <h2 className="text-center font-black uppercase tracking-tight text-[24px] sm:text-5xl lg:text-6xl text-slate-950 leading-[1.08] drop-shadow-sm text-balance">
                 {titlePrefix} <span className="text-[#FF3B30]">{titleHighlight}</span> {titleSuffix}
               </h2>
             </div>
           </div>
 
-          {/* BEFORE Stage Tag: Centered on mobile gap, floating in open left margin on desktop */}
-          <div
-            ref={beforeTagRef}
-            className="absolute z-20 pointer-events-none top-[180px] sm:top-[210px] lg:top-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:-translate-y-1/2 lg:left-8 xl:left-16 w-[290px] lg:w-auto"
-          >
-            <div className="flex flex-row lg:flex-col items-center lg:items-start gap-2 lg:gap-1.5 px-3.5 py-1.5 lg:p-4 rounded-full lg:rounded-2xl bg-black/40 backdrop-blur-md border border-white/20 text-white shadow-xl">
-              <span className="text-[10px] font-black tracking-widest uppercase bg-white/20 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+          {/* BEFORE Stage Tag: Centered below heading on mobile, vertically centered on left margin on desktop (lg+) */}
+          <div className="absolute z-20 pointer-events-none top-[146px] sm:top-[184px] left-0 right-0 flex justify-center px-4 lg:top-1/2 lg:-translate-y-1/2 lg:left-8 xl:left-16 lg:right-auto lg:px-0">
+            <div
+              ref={beforeTagRef}
+              className="inline-flex flex-row lg:flex-col items-center lg:items-start gap-2 lg:gap-1.5 max-w-full px-3.5 py-1.5 lg:p-4 rounded-full lg:rounded-2xl bg-black/45 backdrop-blur-md border border-white/25 text-white shadow-xl"
+            >
+              <span className="text-[10px] font-black tracking-widest uppercase bg-white/20 px-2.5 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">
                 BEFORE
               </span>
-              <p className="text-xs sm:text-sm font-semibold text-white/95 leading-snug drop-shadow-md whitespace-nowrap lg:whitespace-normal">
+              <p className="text-[11px] sm:text-sm font-semibold text-white/95 leading-snug drop-shadow-md text-pretty">
                 {beforeLabel}
               </p>
             </div>
           </div>
 
-          {/* AFTER Stage Tag: Centered on mobile gap, floating in open right margin on desktop */}
-          <div
-            ref={afterTagRef}
-            className="absolute z-20 pointer-events-none top-[180px] sm:top-[210px] lg:top-1/2 left-1/2 -translate-x-1/2 lg:translate-x-0 lg:-translate-y-1/2 lg:left-auto lg:right-8 xl:right-16 w-[290px] lg:w-auto opacity-0"
-          >
-            <div className="flex flex-row lg:flex-col items-center lg:items-end gap-2 lg:gap-1.5 px-3.5 py-1.5 lg:p-4 rounded-full lg:rounded-2xl bg-[#FF3B30] text-white shadow-2xl shadow-red-500/40 border border-white/20">
-              <span className="text-[10px] font-black tracking-widest uppercase bg-black/25 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+          {/* AFTER Stage Tag: Centered below heading on mobile, vertically centered on right margin on desktop (lg+) */}
+          <div className="absolute z-20 pointer-events-none top-[146px] sm:top-[184px] left-0 right-0 flex justify-center px-4 lg:top-1/2 lg:-translate-y-1/2 lg:right-8 xl:right-16 lg:left-auto lg:px-0">
+            <div
+              ref={afterTagRef}
+              className="inline-flex flex-row lg:flex-col items-center lg:items-end gap-2 lg:gap-1.5 max-w-full px-3.5 py-1.5 lg:p-4 rounded-full lg:rounded-2xl bg-[#FF3B30] text-white shadow-2xl shadow-red-500/40 border border-white/25 opacity-0"
+            >
+              <span className="text-[10px] font-black tracking-widest uppercase bg-black/25 px-2.5 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">
                 AFTER
               </span>
-              <p className="text-xs sm:text-sm font-black text-white leading-snug drop-shadow-sm whitespace-nowrap lg:whitespace-normal lg:text-right">
+              <p className="text-[11px] sm:text-sm font-black text-white leading-snug drop-shadow-sm lg:text-right text-pretty">
                 {afterLabel}
               </p>
             </div>
           </div>
 
-          {/* Subtle Scroll-to-Transform Hint */}
-          <div
-            ref={scrollHintRef}
-            className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 pointer-events-none"
-          >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/35 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold tracking-wider uppercase shadow-lg">
+          {/* Subtle Scroll-to-Transform Hint (centered via full-width flex so GSAP y-tween never shifts x) */}
+          <div className="absolute inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom,0px))] z-20 pointer-events-none flex justify-center px-4">
+            <div
+              ref={scrollHintRef}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold tracking-wider uppercase shadow-lg"
+            >
               <span>Scroll to transform</span>
-              <span className="animate-bounce inline-block">↓</span>
+              <span aria-hidden="true" className="scroll-hint-arrow inline-block">↓</span>
             </div>
           </div>
         </div>

@@ -89,7 +89,7 @@ export default function Home() {
           beforeLabel="Building mass & raw strength"
           afterImage="/assets/skinny-after.png"
           afterAlt="After muscle-building transformation - muscular and confident physique"
-          afterBg="#FADFC2"
+          afterBg="#FCDFBF"
           afterLabel="Muscular, defined & confident"
           fallbackDescription="Structured strength training and progressive overload build lean muscle, power, and confidence."
         />
