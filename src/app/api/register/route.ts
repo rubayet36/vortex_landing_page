@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import dns from "node:dns/promises";
 import { createClient } from "@supabase/supabase-js";
 import { SITE_CONFIG } from "@/lib/business-config";
 import { sendRegistrationEmails } from "@/lib/email";
 
 export const runtime = "nodejs";
+
+const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
 const VALID_PACKAGES = new Set([
   "starter",
@@ -11,6 +14,26 @@ const VALID_PACKAGES = new Set([
   "advance",
   "professional",
 ]);
+
+async function hasDeliverableMailDomain(email: string): Promise<boolean> {
+  const domain = email.split("@")[1];
+  if (!domain) return false;
+  try {
+    const records = await Promise.race([
+      dns.resolveMx(domain),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+    ]);
+    // If DNS timed out (null), fail open so valid members aren't blocked
+    if (records === null) return true;
+    return records.length > 0;
+  } catch (err: unknown) {
+    const code = (err as { code?: string })?.code;
+    if (code === "ENOTFOUND" || code === "ENODATA" || code === "NXDOMAIN") {
+      return false;
+    }
+    return true;
+  }
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -38,10 +61,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!cleanEmail || !emailRegex.test(cleanEmail)) {
+    if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
       return NextResponse.json(
-        { success: false, error: "Please enter a valid email address." },
+        {
+          success: false,
+          error: "A valid email address is required to complete registration.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const domainValid = await hasDeliverableMailDomain(cleanEmail);
+    if (!domainValid) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "This email domain cannot receive mail. Please double-check for typos (e.g. gmail.com).",
+        },
         { status: 400 }
       );
     }

@@ -7,6 +7,37 @@ import { ArrowLeft, Check, ChevronDown } from "lucide-react";
 import { getPackagesData, PackageData } from "@/lib/supabase";
 import { SITE_CONFIG } from "@/lib/business-config";
 
+const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+const COMMON_DOMAIN_TYPOS: Record<string, string> = {
+  "gmail.con": "gmail.com",
+  "gmail.co": "gmail.com",
+  "gmail.cm": "gmail.com",
+  "gmial.com": "gmail.com",
+  "gamil.com": "gmail.com",
+  "gmai.com": "gmail.com",
+  "gmal.com": "gmail.com",
+  "yahoo.con": "yahoo.com",
+  "yaho.com": "yahoo.com",
+  "hotmail.con": "hotmail.com",
+  "outlook.con": "outlook.com",
+};
+
+function validateRequiredEmail(rawEmail: string): string | null {
+  const clean = rawEmail.trim().toLowerCase();
+  if (!clean) {
+    return "Email address is required to receive your registration confirmation.";
+  }
+  if (!EMAIL_REGEX.test(clean)) {
+    return "Please enter a valid email address (e.g. name@gmail.com).";
+  }
+  const [localPart, domain] = clean.split("@");
+  if (domain && COMMON_DOMAIN_TYPOS[domain]) {
+    return `Please check your email for typos — did you mean ${localPart}@${COMMON_DOMAIN_TYPOS[domain]}?`;
+  }
+  return null;
+}
+
 // Isolated micro-component to read search params without de-opting the entire form from SSR
 function PlanQueryReader({ onPlanDetected }: { onPlanDetected: (plan: string) => void }) {
   const searchParams = useSearchParams();
@@ -77,8 +108,17 @@ export default function JoinForm() {
     e.preventDefault();
     setErrorMsg("");
 
-    if (!formData.userName || !formData.email || !formData.phone) {
-      setErrorMsg("Please fill in all required fields.");
+    const trimmedName = formData.userName.trim();
+    const trimmedEmail = formData.email.trim().toLowerCase();
+
+    if (!trimmedName || trimmedName.length < 2) {
+      setErrorMsg("Please enter your full name (at least 2 characters).");
+      return;
+    }
+
+    const emailError = validateRequiredEmail(trimmedEmail);
+    if (emailError) {
+      setErrorMsg(emailError);
       return;
     }
 
@@ -98,8 +138,8 @@ export default function JoinForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          user_name: formData.userName,
-          email: formData.email,
+          user_name: trimmedName,
+          email: trimmedEmail,
           phone: formData.phone,
           package: formData.package,
         }),
@@ -183,11 +223,12 @@ export default function JoinForm() {
               {/* USER NAME */}
               <div>
                 <label className="block text-[11px] font-bold tracking-wider text-slate-700 uppercase mb-1.5">
-                  FULL NAME
+                  FULL NAME <span className="text-[#FF3B30]">*</span>
                 </label>
                 <input
                   type="text"
                   required
+                  aria-required="true"
                   placeholder="e.g. Tanvir Ahmed"
                   value={formData.userName}
                   onChange={(e) =>
@@ -199,25 +240,37 @@ export default function JoinForm() {
 
               {/* EMAIL ADDRESS */}
               <div>
-                <label className="block text-[11px] font-bold tracking-wider text-slate-700 uppercase mb-1.5">
-                  EMAIL ADDRESS
+                <label className="flex justify-between items-center text-[11px] font-bold tracking-wider text-slate-700 uppercase mb-1.5">
+                  <span>
+                    EMAIL ADDRESS <span className="text-[#FF3B30]">*</span>
+                  </span>
+                  <span className="text-[10px] font-semibold text-[#FF3B30] normal-case">
+                    Required
+                  </span>
                 </label>
                 <input
                   type="email"
                   required
-                  placeholder="e.g. tanvir@example.com"
+                  aria-required="true"
+                  autoComplete="email"
+                  placeholder="e.g. tanvir@gmail.com"
                   value={formData.email}
                   onChange={(e) =>
                     setFormData({ ...formData, email: e.target.value })
                   }
                   className="w-full px-4 py-3 text-sm text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF3B30] focus:border-transparent transition-all placeholder:text-slate-400"
                 />
+                <p className="mt-1 text-[11px] text-slate-500">
+                  We&apos;ll send your membership confirmation to this email.
+                </p>
               </div>
 
               {/* PHONE NUMBER */}
               <div>
-                <label className="block text-[11px] font-bold tracking-wider text-slate-700 uppercase mb-1.5 flex justify-between items-center">
-                  <span>PHONE NUMBER (11 DIGITS)</span>
+                <label className="text-[11px] font-bold tracking-wider text-slate-700 uppercase mb-1.5 flex justify-between items-center">
+                  <span>
+                    PHONE NUMBER (11 DIGITS) <span className="text-[#FF3B30]">*</span>
+                  </span>
                   <span className="text-[10px] text-slate-400 font-normal">
                     {formData.phone.length}/11 digits
                   </span>
