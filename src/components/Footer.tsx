@@ -148,55 +148,134 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* RIGHT: Quick Navigation */}
+          {/* RIGHT: Quick Navigation & Social Links */}
           <div className="lg:col-span-6 flex flex-col justify-start lg:items-end">
-            <div className="w-full max-w-md">
-              <h3 className="text-xl font-bold text-white mb-4 tracking-tight">Quick Links</h3>
-              <div className="grid grid-cols-2 gap-4 text-sm text-slate-300">
-                <ul className="space-y-2.5">
-                  <li>
-                    <Link href="/#about" className="hover:text-[#FF3B30] transition-colors">
-                      About Club
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/#facilities" className="hover:text-[#FF3B30] transition-colors">
-                      Facilities
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/#journey" className="hover:text-[#FF3B30] transition-colors">
-                      Transformation
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/#plan-finder" className="hover:text-[#FF3B30] transition-colors">
-                      BMI Calculator
-                    </Link>
-                  </li>
-                </ul>
-                <ul className="space-y-2.5">
-                  <li>
-                    <Link href="/#timings" className="hover:text-[#FF3B30] transition-colors">
-                      Gym Timings
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/#pricing" className="hover:text-[#FF3B30] transition-colors">
-                      Membership Plans
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/join" className="hover:text-[#FF3B30] transition-colors">
-                      Join Online
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/#contact" className="hover:text-[#FF3B30] transition-colors">
-                      Location
-                    </Link>
-                  </li>
-                </ul>
+            <div className="w-full max-w-md space-y-8">
+              <div>
+                <h3 className="text-xl font-bold text-white mb-4 tracking-tight">Quick Links</h3>
+                <div className="grid grid-cols-2 gap-4 text-sm text-slate-300">
+                  <ul className="space-y-2.5">
+                    <li>
+                      <Link href="/#about" className="hover:text-[#FF3B30] transition-colors">
+                        About Club
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/#facilities" className="hover:text-[#FF3B30] transition-colors">
+                        Facilities
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/#journey" className="hover:text-[#FF3B30] transition-colors">
+                        Transformation
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/#plan-finder" className="hover:text-[#FF3B30] transition-colors">
+                        BMI Calculator
+                      </Link>
+                    </li>
+                  </ul>
+                  <ul className="space-y-2.5">
+                    <li>
+                      <Link href="/#timings" className="hover:text-[#FF3B30] transition-colors">
+                        Gym Timings
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/#pricing" className="hover:text-[#FF3B30] transition-colors">
+                        Membership Plans
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/join" className="hover:text-[#FF3B30] transition-colors">
+                        Join Online
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/#contact" className="hover:text-[#FF3B30] transition-colors">
+                        Location
+                      </Link>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              {/* Follow Us: Facebook & Instagram Icon Buttons */}
+              <div className="pt-6 border-t border-slate-800/80">
+                <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-3">
+                  Follow Us
+                </h3>
+                <div className="flex items-center gap-3">
+                  {/* Facebook */}
+                  <a
+                    href={SITE_CONFIG.socials.facebook.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Facebook — Vortex Fitness Club"
+                    title="Facebook — Vortex Fitness Club"
+                    className="w-11 h-11 rounded-full bg-[#1877F2]/10 border border-[#1877F2]/30 hover:bg-[#1877F2] hover:border-[#1877F2] text-[#1877F2] hover:text-white flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 shadow-sm"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="w-5 h-5"
+                    >
+                      <path d="M22.675 0h-21.35C.597 0 0 .597 0 1.326v21.348C0 23.403.597 24 1.326 24h11.495v-9.294H9.692v-3.622h3.129V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.597 1.323-1.326V1.326C24 .597 23.403 0 22.675 0z" />
+                    </svg>
+                  </a>
+
+                  {/* Instagram Main */}
+                  <a
+                    href={SITE_CONFIG.socials.instagramMain.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Instagram (${SITE_CONFIG.socials.instagramMain.handle})`}
+                    title={`Instagram (${SITE_CONFIG.socials.instagramMain.handle})`}
+                    className="w-11 h-11 rounded-full bg-[#E1306C]/10 border border-[#E1306C]/30 hover:bg-[#E1306C] hover:border-[#E1306C] text-[#E1306C] hover:text-white flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 shadow-sm"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="w-5 h-5"
+                    >
+                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                    </svg>
+                  </a>
+
+                  {/* Instagram South */}
+                  <a
+                    href={SITE_CONFIG.socials.instagramSouth.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Instagram (${SITE_CONFIG.socials.instagramSouth.handle})`}
+                    title={`Instagram (${SITE_CONFIG.socials.instagramSouth.handle})`}
+                    className="w-11 h-11 rounded-full bg-[#E1306C]/10 border border-[#E1306C]/30 hover:bg-[#E1306C] hover:border-[#E1306C] text-[#E1306C] hover:text-white flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 shadow-sm"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="w-5 h-5"
+                    >
+                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                    </svg>
+                  </a>
+                </div>
               </div>
             </div>
           </div>

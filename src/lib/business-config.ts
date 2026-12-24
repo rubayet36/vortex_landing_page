@@ -103,6 +103,23 @@ export const SITE_CONFIG = {
       addressConfirmationStatus: "CONFIRMED",
     },
   },
+  socials: {
+    facebook: {
+      label: "Facebook",
+      handle: "Vortex Fitness Club",
+      url: "https://www.facebook.com/profile.php?id=61577142501743",
+    },
+    instagramMain: {
+      label: "Instagram",
+      handle: "@vortex_fitness_club2025",
+      url: "https://www.instagram.com/vortex_fitness_club2025/",
+    },
+    instagramSouth: {
+      label: "Instagram (South)",
+      handle: "@vortex_fitness_club_south",
+      url: "https://www.instagram.com/vortex_fitness_club_south/",
+    },
+  },
   timings: {
     timezone: "Asia/Dhaka",
     summary: "Open Daily 7:00 AM – 11:00 PM (Dedicated Male & Female Slots)",
