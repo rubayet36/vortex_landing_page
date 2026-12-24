@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Check, ChevronDown } from "lucide-react";
-import { saveRegistration, getPackagesData, PackageData } from "@/lib/supabase";
+import { getPackagesData, PackageData } from "@/lib/supabase";
 import { SITE_CONFIG } from "@/lib/business-config";
 
 // Isolated micro-component to read search params without de-opting the entire form from SSR
@@ -47,6 +47,7 @@ export default function JoinForm() {
   });
 
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [confirmationEmailSent, setConfirmationEmailSent] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -92,18 +93,32 @@ export default function JoinForm() {
     }
 
     setIsSubmitting(true);
-    const result = await saveRegistration({
-      user_name: formData.userName,
-      email: formData.email,
-      phone: formData.phone,
-      package: formData.package,
-    });
-    setIsSubmitting(false);
+    try {
+      const response = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_name: formData.userName,
+          email: formData.email,
+          phone: formData.phone,
+          package: formData.package,
+        }),
+      });
+      const result = await response.json().catch(() => ({
+        success: false,
+        error: "Submission failed. Please try again.",
+      }));
+      setIsSubmitting(false);
 
-    if (result.success) {
-      setIsSubmitted(true);
-    } else {
-      setErrorMsg(result.error || "Submission failed. Please try again.");
+      if (response.ok && result.success) {
+        setConfirmationEmailSent(Boolean(result.emailSent));
+        setIsSubmitted(true);
+      } else {
+        setErrorMsg(result.error || "Submission failed. Please try again.");
+      }
+    } catch {
+      setIsSubmitting(false);
+      setErrorMsg("Network error while submitting registration. Please try again.");
     }
   };
 
@@ -128,7 +143,17 @@ export default function JoinForm() {
               <span className="font-semibold text-slate-900">
                 {formData.userName}
               </span>
-              ! We have recorded your registration and will contact you via phone to confirm your membership card and welcome session.
+              ! We have recorded your registration
+              {confirmationEmailSent ? (
+                <>
+                  {" "}
+                  and sent a confirmation email to{" "}
+                  <span className="font-semibold text-slate-900">
+                    {formData.email}
+                  </span>
+                </>
+              ) : null}
+              . Our team will contact you via phone to confirm your membership card and welcome session.
             </p>
             <Link
               href="/"

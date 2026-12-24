@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import AnalyticsTracker from "@/components/AnalyticsTracker";
 import "./globals.css";
 
 const plusJakartaSans = localFont({
@@ -76,6 +77,7 @@ export default function RootLayout({
         className={`${plusJakartaSans.className} antialiased selection:bg-red-500 selection:text-white`}
         suppressHydrationWarning
       >
+        <AnalyticsTracker />
         {children}
       </body>
     </html>

@@ -143,6 +143,9 @@ export default function Footer() {
             <p className="text-xs text-slate-400">
               {SITE_CONFIG.timings.summary}. Single dedicated facility in Banasree.
             </p>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Privacy-first: cookie-free analytics, no GPS or personal tracking.
+            </p>
           </div>
 
           {/* RIGHT: Quick Navigation */}

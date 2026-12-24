@@ -161,6 +161,30 @@ export interface PackageData {
   features: string[];
 }
 
+export type AnalyticsEventType =
+  | "page_view"
+  | "whatsapp_click"
+  | "join_cta_click"
+  | "maps_click";
+
+export interface AnalyticsEvent {
+  id: string;
+  created_at: string;
+  event_type: AnalyticsEventType;
+  path: string;
+  session_id: string;
+  referrer: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  device_type: "mobile" | "tablet" | "desktop";
+  city: string | null;
+  country: string | null;
+}
+
+export const ADMIN_ANALYTICS_IGNORE_KEY = "vortex_ignore_analytics";
+export const LOCAL_ANALYTICS_KEY = "vortex_analytics_events";
+
 export const DEFAULT_PACKAGES: PackageData[] = SITE_CONFIG.plans.map((p) => ({
   id: p.id,
   name: p.name,
@@ -392,4 +416,87 @@ export async function updatePackageData(pkg: PackageData): Promise<boolean> {
     localStorage.setItem(LOCAL_PACKAGES_KEY, JSON.stringify(updated));
   }
   return true;
+}
+
+/* ─── PRIVACY-FIRST ANALYTICS HELPERS (Admin Read / Clear) ────────── */
+
+/**
+ * Fetch analytics events (Admin only - RLS enforced in Supabase).
+ */
+export async function getAnalyticsEvents(limit = 10000): Promise<{
+  events: AnalyticsEvent[];
+  tableMissing?: boolean;
+  error?: string;
+}> {
+  const activeClient = getSupabaseClient();
+
+  if (activeClient) {
+    try {
+      const { data, error } = await (activeClient.from("analytics_events") as any)
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(limit);
+
+      if (!error && data) {
+        return { events: data as AnalyticsEvent[] };
+      }
+      if (error) {
+        const msg = error.message || "";
+        const isMissing =
+          error.code === "42P01" ||
+          msg.toLowerCase().includes("analytics_events") &&
+            (msg.toLowerCase().includes("does not exist") ||
+              msg.toLowerCase().includes("could not find the table"));
+        console.warn("Supabase fetch analytics error:", msg);
+        return { events: [], tableMissing: isMissing, error: msg };
+      }
+    } catch (e: any) {
+      console.warn("Supabase analytics fetch failed:", e);
+      return { events: [], error: e?.message || "Analytics fetch failed" };
+    }
+  }
+
+  if (typeof window !== "undefined" && !isSupabaseConfigured) {
+    const saved = localStorage.getItem(LOCAL_ANALYTICS_KEY);
+    if (saved) {
+      try {
+        return { events: JSON.parse(saved) as AnalyticsEvent[] };
+      } catch {}
+    }
+  }
+
+  return { events: [] };
+}
+
+/**
+ * Clear all analytics events (Admin only - useful for removing pre-launch test hits).
+ */
+export async function clearAnalyticsEvents(): Promise<{
+  success: boolean;
+  error?: string;
+}> {
+  const activeClient = getSupabaseClient();
+
+  if (activeClient) {
+    try {
+      const { error } = await (activeClient.from("analytics_events") as any)
+        .delete()
+        .neq("id", "00000000-0000-0000-0000-000000000000");
+
+      if (!error) return { success: true };
+      return { success: false, error: error.message };
+    } catch (e: any) {
+      return {
+        success: false,
+        error: e?.message || "Failed to clear analytics events.",
+      };
+    }
+  }
+
+  if (typeof window !== "undefined" && !isSupabaseConfigured) {
+    localStorage.removeItem(LOCAL_ANALYTICS_KEY);
+    return { success: true };
+  }
+
+  return { success: false, error: "Supabase is not configured." };
 }
